@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import secrets
 from datetime import date, datetime
@@ -14,7 +15,7 @@ from .journal import analyse_journal
 from .planner import build_proposal, build_success_criteria, validate_editable_goal, validate_proposal_input
 from .progress import next_action, summarise
 from .prompts import load_prompts
-from .storage import GoalStore
+from .storage import GOAL_ID_RE, GoalStore
 from .taxonomy import load_catalogue
 from .text import parse_date, utc_now, utc_timestamp
 
@@ -200,6 +201,53 @@ class ReflectionService:
 
     def goal_detail(self, goal_id: str, now: datetime | None = None) -> dict:
         goal = self.store.load(goal_id)
+        return self._detail_for_goal(goal, now)
+
+    def preview(
+        self,
+        goal_payload: dict,
+        *,
+        checkin: dict | None = None,
+        complete: bool = False,
+        now: datetime | None = None,
+    ) -> dict:
+        """Stateless summary used by the browser's local goal store.
+
+        The Vercel function filesystem is ephemeral, so the browser keeps the
+        confirmed goal locally and asks the service to recompute derivations.
+        """
+        goal = self._validate_client_goal(goal_payload)
+        current = now or utc_now()
+        if checkin is not None:
+            goal = self._prepare_checkin(goal, checkin, current)
+        if complete:
+            goal = self._apply_complete(goal, current)
+        return self._detail_for_goal(goal, current)
+
+    def add_checkin(self, goal_id: str, payload: dict, now: datetime | None = None) -> dict:
+        goal = self.store.load(goal_id)
+        current = now or utc_now()
+        goal = self._prepare_checkin(goal, payload, current)
+        self.store.save(goal)
+        return self._detail_for_goal(goal, current)
+
+    def complete(self, goal_id: str, now: datetime | None = None) -> dict:
+        goal = self.store.load(goal_id)
+        current = now or utc_now()
+        goal = self._apply_complete(goal, current)
+        self.store.save(goal)
+        return self._detail_for_goal(goal, current)
+
+    def summary(self, goal_id: str, now: datetime | None = None) -> dict:
+        goal = self.store.load(goal_id)
+        summary = summarise(goal, now)
+        return {
+            "goal_id": goal_id,
+            "summary": summary,
+            "next_action": next_action(goal, summary, self.catalogue),
+        }
+
+    def _detail_for_goal(self, goal: dict, now: datetime | None = None) -> dict:
         summary = summarise(goal, now)
         action = next_action(goal, summary, self.catalogue)
         prompts = self.prompt_bank.select(
@@ -216,11 +264,9 @@ class ReflectionService:
             "prompts": prompts,
         }
 
-    def add_checkin(self, goal_id: str, payload: dict, now: datetime | None = None) -> dict:
-        goal = self.store.load(goal_id)
+    def _prepare_checkin(self, goal: dict, payload: dict, current: datetime) -> dict:
         if len(goal.get("checkins", [])) >= self.config["input"]["max_checkins"]:
             raise ValidationError("This goal has reached its check-in limit.", field="checkins")
-        current = now or utc_now()
         session_date = parse_date(
             payload.get("session_date", current.date().isoformat()),
             field="session_date",
@@ -251,39 +297,111 @@ class ReflectionService:
                 f"Keep the note under {self.config['input']['max_note_characters']} characters.",
                 field="note",
             )
-        checkin = {
-            "checkin_id": f"CHK-{len(goal['checkins']) + 1:04d}",
-            "session_date": session_date.isoformat(),
-            "minutes": minutes,
-            "sessions": sessions,
-            "confidence_after": confidence,
-            "completed": completed,
-            "note": note,
-            "created_at": utc_timestamp(current),
-        }
-        goal["checkins"].append(checkin)
+        goal = copy.deepcopy(goal)
+        goal["checkins"].append(
+            {
+                "checkin_id": f"CHK-{len(goal['checkins']) + 1:04d}",
+                "session_date": session_date.isoformat(),
+                "minutes": minutes,
+                "sessions": sessions,
+                "confidence_after": confidence,
+                "completed": completed,
+                "note": note,
+                "created_at": utc_timestamp(current),
+            }
+        )
         goal["updated_at"] = utc_timestamp(current)
-        self.store.save(goal)
-        return self.goal_detail(goal_id, current)
+        return goal
 
-    def complete(self, goal_id: str, now: datetime | None = None) -> dict:
-        goal = self.store.load(goal_id)
-        current = now or utc_now()
+    def _apply_complete(self, goal: dict, current: datetime) -> dict:
+        goal = copy.deepcopy(goal)
         goal["status"] = "completed"
         goal["completed_at"] = utc_timestamp(current)
         goal["updated_at"] = utc_timestamp(current)
-        self.store.save(goal)
-        return self.goal_detail(goal_id, current)
+        return goal
 
-    def summary(self, goal_id: str, now: datetime | None = None) -> dict:
-        goal = self.store.load(goal_id)
-        summary = summarise(goal, now)
-        return {
-            "goal_id": goal_id,
-            "summary": summary,
-            "next_action": next_action(goal, summary, self.catalogue),
-        }
-
+    def _validate_client_goal(self, payload: object) -> dict:
+        if not isinstance(payload, dict):
+            raise ValidationError("Goal state must be an object.", field="goal")
+        goal = copy.deepcopy(payload)
+        if not isinstance(goal.get("goal_id"), str) or not GOAL_ID_RE.match(goal["goal_id"]):
+            raise ValidationError("Goal ID is invalid.", field="goal_id")
+        if goal.get("status") not in {"active", "completed"}:
+            raise ValidationError("Goal status is invalid.", field="status")
+        required = (
+            "title",
+            "outcome",
+            "week_start",
+            "focus_area_id",
+            "planned_sessions",
+            "session_minutes",
+            "available_minutes",
+            "confidence",
+            "journal",
+            "checkins",
+            "success_criteria",
+            "assumptions",
+        )
+        for key in required:
+            if key not in goal:
+                raise ValidationError(f"Goal state is missing {key}.", field="goal")
+        if not isinstance(goal["title"], str) or not goal["title"].strip():
+            raise ValidationError("Goal title is invalid.", field="title")
+        if not isinstance(goal["outcome"], str) or not goal["outcome"].strip():
+            raise ValidationError("Goal outcome is invalid.", field="outcome")
+        try:
+            date.fromisoformat(goal["week_start"])
+        except (TypeError, ValueError):
+            raise ValidationError("Goal week_start is invalid.", field="week_start") from None
+        area = self.catalogue.area(goal["focus_area_id"])
+        goal["focus_area_name"] = area["name"]
+        planning = self.config["planning"]
+        goal["planned_sessions"] = _bounded_int(
+            goal["planned_sessions"], "planned_sessions", 1, planning["max_sessions"]
+        )
+        goal["session_minutes"] = _bounded_int(
+            goal["session_minutes"],
+            "session_minutes",
+            planning["min_session_minutes"],
+            planning["max_session_minutes"],
+        )
+        goal["available_minutes"] = _bounded_int(
+            goal["available_minutes"],
+            "available_minutes",
+            planning["min_available_minutes"],
+            planning["max_available_minutes"],
+        )
+        goal["confidence"] = _bounded_int(goal["confidence"], "confidence", 1, 5)
+        goal["planned_minutes"] = goal["planned_sessions"] * goal["session_minutes"]
+        if goal["planned_minutes"] > goal["available_minutes"]:
+            raise ValidationError(
+                "Goal workload exceeds the reported available minutes.",
+                field="planned_sessions",
+            )
+        if not isinstance(goal["journal"], dict):
+            raise ValidationError("Goal journal cues are invalid.", field="journal")
+        barriers = goal["journal"].get("barriers", [])
+        if not isinstance(barriers, list) or any(
+            not isinstance(item, dict) or not isinstance(item.get("id"), str)
+            for item in barriers
+        ):
+            raise ValidationError("Goal barriers are invalid.", field="journal")
+        if not isinstance(goal["checkins"], list):
+            raise ValidationError("Goal check-ins are invalid.", field="checkins")
+        for item in goal["checkins"]:
+            if not isinstance(item, dict):
+                raise ValidationError("Goal check-in is invalid.", field="checkins")
+            _bounded_int(item.get("minutes"), "checkin.minutes", 1, 600)
+            _bounded_int(item.get("sessions"), "checkin.sessions", 1, 5)
+            _bounded_int(
+                item.get("confidence_after"), "checkin.confidence_after", 1, 5
+            )
+            parse_date(item.get("session_date"), field="checkin.session_date")
+        if not isinstance(goal["success_criteria"], list):
+            goal["success_criteria"] = []
+        if not isinstance(goal["assumptions"], list):
+            goal["assumptions"] = []
+        return goal
     def prompt_library(self) -> list[dict]:
         return self.prompt_bank.library()
 

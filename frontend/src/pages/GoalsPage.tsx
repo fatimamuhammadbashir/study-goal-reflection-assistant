@@ -11,7 +11,7 @@ import {
 import { GoalCard } from '../components/GoalCard'
 import { PageHeader } from '../components/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '../components/States'
-import { useGoals } from '../hooks/useApiResources'
+import { useLocalGoals } from '../hooks/useLocalGoals'
 import type { GoalListItem } from '../types'
 import { formatNumber, formatPercent } from '../utils'
 
@@ -22,7 +22,7 @@ function matchesStatus(goal: GoalListItem, filter: StatusFilter) {
 }
 
 export default function GoalsPage() {
-  const goals = useGoals()
+  const goals = useLocalGoals()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<StatusFilter>('all')
 

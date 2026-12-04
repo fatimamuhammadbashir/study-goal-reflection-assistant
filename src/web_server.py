@@ -206,6 +206,22 @@ class WebHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
             self._send_json(200, service.propose(payload))
             return
+        if path == "/compute":
+            payload = self._read_json()
+            goal = payload.get("goal")
+            checkin = payload.get("checkin")
+            complete = payload.get("complete", False)
+            if checkin is not None and not isinstance(checkin, dict):
+                raise HttpError(
+                    400, "invalid_request", "checkin must be an object when provided."
+                )
+            if not isinstance(complete, bool):
+                raise HttpError(400, "invalid_request", "complete must be true or false.")
+            self._send_json(
+                200,
+                service.preview(goal, checkin=checkin, complete=complete),
+            )
+            return
         if path == "/goals":
             payload = self._read_json()
             self._send_json(201, service.confirm(payload))

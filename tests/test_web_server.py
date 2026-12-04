@@ -137,6 +137,29 @@ class WebServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(summary["summary"]["sessions_logged"], 1)
 
+    def test_compute_previews_a_local_checkin_without_storage(self):
+        created = self.confirm()
+        goal = created["goal"]
+        payload = {
+            "goal": goal,
+            "checkin": {
+                "session_date": "2026-12-01",
+                "minutes": 25,
+                "sessions": 1,
+                "confidence_after": 3,
+            },
+        }
+        status, _, updated = post_json(self.base + "/api/compute", payload)
+        self.assertEqual(status, 200, updated)
+        self.assertEqual(updated["summary"]["checkin_count"], 1)
+        self.assertEqual(
+            len(self.service.get_goal(goal["goal_id"])["checkins"]), 0
+        )
+
+    def test_compute_rejects_an_invalid_goal(self):
+        status, _, payload = post_json(self.base + "/api/compute", {"goal": {"goal_id": "bad"}})
+        self.assertEqual(status, 400)
+        self.assertEqual(payload["error"]["type"], "validation_error")
     def test_complete_endpoint(self):
         created = self.confirm()
         goal_id = created["goal"]["goal_id"]

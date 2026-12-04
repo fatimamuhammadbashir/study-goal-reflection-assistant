@@ -83,6 +83,28 @@ describe('Study Lantern API client', () => {
     )
   })
 
+  it('computes a stateless preview for a locally stored goal', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response(checkedInDetailFixture))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const detail = await api.compute(goalFixture, {
+      checkin: {
+        session_date: '2026-12-01',
+        minutes: 25,
+        sessions: 1,
+        confidence_after: 3,
+      },
+    })
+
+    expect(detail.summary.checkin_count).toBe(1)
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('/api/compute')
+    expect(init.headers).toMatchObject({ 'X-Original-Path': '/api/compute' })
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      goal: expect.objectContaining({ goal_id: goalFixture.goal_id }),
+      checkin: expect.objectContaining({ minutes: 25 }),
+    })
+  })
   it('surfaces a structured validation error', async () => {
     vi.stubGlobal(
       'fetch',

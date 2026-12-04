@@ -9,6 +9,7 @@ import type {
   Proposal,
   ProposePayload,
   SampleJournal,
+  SavedGoal,
 } from './types'
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? ''
@@ -121,4 +122,18 @@ export const api = {
       `/api/goals/${encodeURIComponent(goalId)}/complete`,
       { ...jsonBody({}), signal },
     ),
+
+  compute: (
+    goal: SavedGoal,
+    options: { checkin?: CheckInPayload; complete?: boolean } = {},
+    signal?: AbortSignal,
+  ) =>
+    request<GoalDetail>('/api/compute', {
+      ...jsonBody({
+        goal,
+        ...(options.checkin ? { checkin: options.checkin } : {}),
+        ...(options.complete ? { complete: true } : {}),
+      }),
+      signal,
+    }),
 }

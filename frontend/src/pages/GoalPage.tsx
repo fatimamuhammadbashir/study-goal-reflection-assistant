@@ -22,6 +22,7 @@ import { Pill } from '../components/Pill'
 import { ErrorState, LoadingState } from '../components/States'
 import { useToast } from '../components/ToastProvider'
 import { useGoal, useMeta } from '../hooks/useApiResources'
+import { loadGoal, saveGoalDetail } from '../storage'
 import type { GoalDetail } from '../types'
 import {
   formatConfidence,
@@ -41,18 +42,54 @@ export default function GoalPage() {
   const { pushToast } = useToast()
   const [detail, setDetail] = useState<GoalDetail | null>(null)
   const [completing, setCompleting] = useState(false)
+  const [booting, setBooting] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (goal.data) setDetail(goal.data)
-  }, [goal.data])
+    let active = true
+    setBooting(true)
+    setError(null)
+    const stored = loadGoal(goalId)
+    async function boot() {
+      if (stored) {
+        const computed = await api.compute(stored.goal)
+        if (!active) return
+        setDetail(computed)
+        saveGoalDetail(computed)
+        return
+      }
+      if (goal.data) {
+        if (!active) return
+        setDetail(goal.data)
+        saveGoalDetail(goal.data)
+        return
+      }
+      if (goal.error) {
+        throw new Error(goal.error)
+      }
+    }
+    void boot()
+      .catch((cause: unknown) => {
+        if (!active) return
+        setError(
+          cause instanceof Error ? cause.message : 'The goal could not be opened.',
+        )
+      })
+      .finally(() => {
+        if (active) setBooting(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [goalId, goal.data, goal.error])
 
   async function markComplete() {
     if (!detail) return
     setCompleting(true)
     setError(null)
     try {
-      const updated = await api.complete(detail.goal.goal_id)
+      const updated = await api.compute(detail.goal, { complete: true })
+      saveGoalDetail(updated)
       setDetail(updated)
       pushToast('success', 'Goal closed', 'Your weekly record is now complete.')
     } catch (cause) {
@@ -64,7 +101,7 @@ export default function GoalPage() {
     }
   }
 
-  if (goal.loading && !detail) {
+  if (booting && !detail) {
     return (
       <>
         <Link to="/goals" className="back-link">
@@ -85,7 +122,7 @@ export default function GoalPage() {
         </Link>
         <ErrorState
           title="That goal could not be opened"
-          message={goal.error ?? 'The goal was not found.'}
+          message={error ?? goal.error ?? 'The goal was not found.'}
           onRetry={goal.reload}
         />
       </>
@@ -213,6 +250,7 @@ export default function GoalPage() {
               goal={record}
               meta={meta.data}
               onCheckedIn={(updated) => {
+                saveGoalDetail(updated)
                 setDetail(updated)
                 pushToast(
                   'success',

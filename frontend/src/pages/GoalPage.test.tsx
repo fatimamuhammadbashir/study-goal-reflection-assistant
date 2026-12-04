@@ -44,8 +44,8 @@ describe('GoalPage', () => {
     const user = userEvent.setup()
     vi.spyOn(api, 'meta').mockResolvedValue(metaFixture)
     vi.spyOn(api, 'goal').mockResolvedValue(goalDetailFixture)
-    const checkin = vi
-      .spyOn(api, 'checkin')
+    const compute = vi
+      .spyOn(api, 'compute')
       .mockResolvedValue(checkedInDetailFixture)
 
     renderGoal()
@@ -54,13 +54,15 @@ describe('GoalPage', () => {
     })
     await user.click(screen.getByRole('button', { name: /Save check-in/i }))
 
-    expect(checkin).toHaveBeenCalledWith(
-      goalFixture.goal_id,
-      expect.objectContaining({
-        minutes: 25,
-        sessions: 1,
-        confidence_after: 3,
-      }),
+    expect(compute).toHaveBeenCalledWith(
+      expect.objectContaining({ goal_id: goalFixture.goal_id }),
+      {
+        checkin: expect.objectContaining({
+          minutes: 25,
+          sessions: 1,
+          confidence_after: 3,
+        }),
+      },
     )
     expect(
       await screen.findByText(/Check-in saved. The summary and next action/i),
@@ -74,8 +76,8 @@ describe('GoalPage', () => {
     const user = userEvent.setup()
     vi.spyOn(api, 'meta').mockResolvedValue(metaFixture)
     vi.spyOn(api, 'goal').mockResolvedValue(goalDetailFixture)
-    const complete = vi
-      .spyOn(api, 'complete')
+    const compute = vi
+      .spyOn(api, 'compute')
       .mockResolvedValue(completedDetailFixture)
 
     renderGoal()
@@ -84,8 +86,11 @@ describe('GoalPage', () => {
     })
     await user.click(screen.getByRole('button', { name: /Mark complete/i }))
 
-    expect(complete).toHaveBeenCalledWith(goalFixture.goal_id)
-    expect(await screen.findByText('Completed')).toBeInTheDocument()
+    expect(compute).toHaveBeenCalledWith(
+      expect.objectContaining({ goal_id: goalFixture.goal_id }),
+      { complete: true },
+    )
+    expect((await screen.findAllByText('Completed')).length).toBeGreaterThan(0)
     expect(screen.getByText('Week closed')).toBeInTheDocument()
   })
 

@@ -7,9 +7,10 @@ self-reported progress and suggests one next action.
 **Live demo:** https://fip-study-lantern.vercel.app
 
 The deployment is a static Vite + React client with one Vercel Python function.
-Vercel functions use ephemeral `/tmp` storage, so saved goals and check-ins on
-the live demo may reset when a function instance recycles. Run the local browser
-server for persistent data.
+The browser keeps confirmed goals and check-ins in `localStorage` so the demo
+survives Vercel function cold starts. The Python service also has a JSON store
+for the CLI and local server; that store is ephemeral on Vercel. Run the local
+browser server for durable server-side records.
 
 ## The problem and the hard part
 
@@ -157,6 +158,7 @@ GET  /api/goals?limit=N
 GET  /api/goals/{goal_id}
 GET  /api/goals/{goal_id}/summary
 POST /api/proposals
+POST /api/compute
 POST /api/goals
 POST /api/goals/{goal_id}/checkins
 POST /api/goals/{goal_id}/complete
@@ -166,17 +168,23 @@ A proposal is intentionally stateless. The client sends the raw journal back
 with confirmation; the service re-analyses it, stores only derived cues and
 discards the text.
 
+`/api/compute` is a stateless derivation endpoint used by the deployed browser:
+it accepts a locally stored goal plus an optional check-in or completion flag
+and returns the updated summary, next action and prompts without writing to the
+server filesystem. This keeps the live app usable when a Vercel instance is
+recycled. The local CLI and server still support the stateful goal endpoints.
+
 ## Test evidence
 
-- **88 Python tests pass** (`py -3.13 -m unittest discover -s tests -v`).
-- **24 frontend tests pass** (`cd frontend; npm test`).
+- **93 Python tests pass** (`py -3.13 -m unittest discover -s tests -v`).
+- **25 frontend tests pass** (`cd frontend; npm test`).
 - The frontend production build passes.
 - The demo runs end-to-end against a temporary store.
 
 The Python suite covers configuration, catalogue validation, journal matching,
 ambiguous cues, prompt retrieval, planner bounds, confirmation validation,
-storage safety, sparse-data progress rules, next-action rules, the CLI and the
-HTTP API. The frontend suite covers journal input, proposal confirmation, goal
+storage safety, stateless previews, sparse-data progress rules, next-action
+rules, the CLI and the HTTP API. The frontend suite covers journal input, proposal confirmation, goal
 listing, check-ins, completion and the API path header.
 
 ## Design decisions
@@ -199,7 +207,8 @@ listing, check-ins, completion and the API path header.
 - No external API, network call, analytics, API key or third-party Python package.
 - Raw journal text is used only for proposal and confirmation, then discarded.
 - Saved goal files are JSON under `var/goals/` locally or `/tmp/var/goals` on
-  Vercel; `var/` is Git-ignored.
+  Vercel; `var/` is Git-ignored. In the deployed browser, confirmed goals are
+  mirrored in `localStorage` so the user can reopen them after a cold start.
 - Goal IDs are validated before any file path is constructed.
 - Request bodies are size-limited; API responses carry security headers.
 - Feedback/notes are user-entered and stay with the local goal record.
@@ -213,8 +222,9 @@ listing, check-ins, completion and the API path header.
 - The progress summary is descriptive, not psychometric; two check-ins are a
   very small sample.
 - There is no account system, multi-user database or LMS integration.
-- The Vercel demo’s `/tmp` storage is ephemeral; use the local server for durable
-  records.
+- The Vercel demo’s `/tmp` storage is ephemeral; the browser copy of a goal is
+  local to that browser, so a goal link opened in a different browser will not
+  find the local record. Use the local server for durable shared records.
 - Readability, prompt selection and next-action rules are deliberately simple
   and reviewable. They are not a substitute for a teacher or adviser.
 
@@ -240,8 +250,8 @@ listing, check-ins, completion and the API path header.
     service.py                 # application service
     cli.py                     # CLI
     web_server.py              # JSON API and static host
-  tests/                       # 88 unittest tests
-  frontend/                    # React 19 + TypeScript + Vite client (24 tests)
+  tests/                       # 93 unittest tests
+  frontend/                    # React 19 + TypeScript + Vite client (25 tests)
   api/index.py                 # Vercel Python entry point
   vercel.json
 ```

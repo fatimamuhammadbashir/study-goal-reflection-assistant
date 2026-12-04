@@ -44,13 +44,15 @@ export function CheckInForm({
     setError(null)
     setSuccess(false)
     try {
-      const detail = await api.checkin(goal.goal_id, {
-        session_date: sessionDate,
-        minutes,
-        sessions,
-        confidence_after: confidence,
-        completed: true,
-        note: note.trim(),
+      const detail = await api.compute(goal, {
+        checkin: {
+          session_date: sessionDate,
+          minutes,
+          sessions,
+          confidence_after: confidence,
+          completed: true,
+          note: note.trim(),
+        },
       })
       onCheckedIn(detail)
       setNote('')

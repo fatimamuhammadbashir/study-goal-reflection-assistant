@@ -172,6 +172,34 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(updated["summary"]["average_confidence"], 2.5)
         self.assertEqual(updated["summary"]["data_status"], "enough_for_pattern")
 
+    def test_preview_applies_checkin_without_writing(self):
+        detail, _ = confirm_goal(self.service)
+        goal = detail["goal"]
+        preview = self.service.preview(
+            goal,
+            checkin={
+                "session_date": "2026-12-01",
+                "minutes": 25,
+                "sessions": 1,
+                "confidence_after": 3,
+                "note": "Local-only preview.",
+            },
+            now=NOW,
+        )
+        self.assertEqual(preview["summary"]["checkin_count"], 1)
+        self.assertEqual(preview["summary"]["trend"], "single_checkin")
+        self.assertEqual(len(self.service.get_goal(goal["goal_id"])["checkins"]), 0)
+
+    def test_preview_can_close_a_goal_without_writing(self):
+        detail, _ = confirm_goal(self.service)
+        goal = detail["goal"]
+        preview = self.service.preview(goal, complete=True, now=NOW)
+        self.assertEqual(preview["goal"]["status"], "completed")
+        self.assertEqual(self.service.get_goal(goal["goal_id"])["status"], "active")
+
+    def test_preview_rejects_an_invalid_local_goal(self):
+        with self.assertRaisesRegex(ValidationError, "Goal ID"):
+            self.service.preview({"goal_id": "not-a-goal"}, now=NOW)
     def test_prompt_library_is_public_and_reviewed(self):
         prompts = self.service.prompt_library()
         self.assertGreaterEqual(len(prompts), 20)

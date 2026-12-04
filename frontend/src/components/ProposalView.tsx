@@ -25,6 +25,7 @@ import {
 } from '../utils'
 import { Pill } from './Pill'
 import { useToast } from './ToastProvider'
+import { saveGoalDetail } from '../storage'
 import type { JournalFormValues } from './JournalComposer'
 
 export function ProposalView({
@@ -80,6 +81,7 @@ export function ProposalView({
         motivation: values.motivation.trim(),
         planned_sessions: plannedSessions,
       })
+      saveGoalDetail(detail)
       pushToast(
         'success',
         'Weekly goal confirmed',
