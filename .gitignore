@@ -36,3 +36,8 @@ outputs/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Local test capture
+test-output.txt
+test-run.txt
+
