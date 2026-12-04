@@ -1,0 +1,229 @@
+{
+  "version": "1.0",
+  "prompts": [
+    {
+      "id": "P-GEN-PLAN-1",
+      "phase": "plan",
+      "focus_area_id": null,
+      "tags": ["generic", "limited_time"],
+      "text": "What would make this week feel manageable rather than ambitious?",
+      "rationale": "Keeps the plan inside the time and energy you actually reported."
+    },
+    {
+      "id": "P-GEN-PLAN-2",
+      "phase": "plan",
+      "focus_area_id": null,
+      "tags": ["generic"],
+      "text": "Which one result would make this week worthwhile, even if nothing else changed?",
+      "rationale": "Separates a useful weekly result from a long wish list."
+    },
+    {
+      "id": "P-GEN-PLAN-3",
+      "phase": "plan",
+      "focus_area_id": null,
+      "tags": ["generic", "focus"],
+      "text": "Where will the sessions happen, and what might interrupt them?",
+      "rationale": "Makes the plan concrete without assuming anything about ability."
+    },
+    {
+      "id": "P-GEN-PLAN-4",
+      "phase": "plan",
+      "focus_area_id": null,
+      "tags": ["generic", "low_confidence"],
+      "text": "What is the smallest honest version of this goal you would still respect?",
+      "rationale": "Gives a realistic fallback when confidence is low."
+    },
+    {
+      "id": "P-GEN-CHECK-1",
+      "phase": "checkin",
+      "focus_area_id": null,
+      "tags": ["generic"],
+      "text": "What helped you start this session?",
+      "rationale": "Notices a repeatable condition rather than a personality trait."
+    },
+    {
+      "id": "P-GEN-CHECK-2",
+      "phase": "checkin",
+      "focus_area_id": null,
+      "tags": ["generic", "focus"],
+      "text": "What got in the way, and what would you change next time?",
+      "rationale": "Turns a distraction into a specific adjustment."
+    },
+    {
+      "id": "P-GEN-CHECK-3",
+      "phase": "checkin",
+      "focus_area_id": null,
+      "tags": ["generic", "energy"],
+      "text": "How did your energy change during the session?",
+      "rationale": "Separates effort from energy and timing."
+    },
+    {
+      "id": "P-GEN-REFLECT-1",
+      "phase": "reflect",
+      "focus_area_id": null,
+      "tags": ["generic"],
+      "text": "What evidence from this week supports or challenges the plan?",
+      "rationale": "Uses observed check-ins rather than an assumed ability level."
+    },
+    {
+      "id": "P-GEN-REFLECT-2",
+      "phase": "reflect",
+      "focus_area_id": null,
+      "tags": ["generic", "low_confidence"],
+      "text": "What will you keep, reduce, or change next week?",
+      "rationale": "Offers a concrete adjustment instead of a verdict."
+    },
+    {
+      "id": "P-GEN-REFLECT-3",
+      "phase": "reflect",
+      "focus_area_id": null,
+      "tags": ["generic"],
+      "text": "What is one sentence you want to remember about how you studied?",
+      "rationale": "Captures a process observation, not a judgement of ability."
+    },
+    {
+      "id": "P-RET-PLAN-1",
+      "phase": "plan",
+      "focus_area_id": "retrieval_practice",
+      "tags": ["generic"],
+      "text": "Which small topic could you test yourself on without looking at notes?",
+      "rationale": "Makes retrieval practice concrete and bounded."
+    },
+    {
+      "id": "P-RET-CHECK-1",
+      "phase": "checkin",
+      "focus_area_id": "retrieval_practice",
+      "tags": ["low_confidence"],
+      "text": "Which question felt easier by the end, and what made it easier?",
+      "rationale": "Looks for a process change rather than a general confidence claim."
+    },
+    {
+      "id": "P-RET-REFLECT-1",
+      "phase": "reflect",
+      "focus_area_id": "retrieval_practice",
+      "tags": ["generic"],
+      "text": "Which recall questions exposed a gap that is worth reviewing next week?",
+      "rationale": "Uses the questions themselves as evidence."
+    },
+    {
+      "id": "P-PROB-PLAN-1",
+      "phase": "plan",
+      "focus_area_id": "problem_sets",
+      "tags": ["generic"],
+      "text": "Which problem type will you start with, and what counts as a finished attempt?",
+      "rationale": "Defines a visible stopping point before the session."
+    },
+    {
+      "id": "P-PROB-CHECK-1",
+      "phase": "checkin",
+      "focus_area_id": "problem_sets",
+      "tags": ["low_confidence"],
+      "text": "Where did you get stuck, and what hint or example helped?",
+      "rationale": "Records the support used instead of labelling the learner."
+    },
+    {
+      "id": "P-PROB-REFLECT-1",
+      "phase": "reflect",
+      "focus_area_id": "problem_sets",
+      "tags": ["generic"],
+      "text": "Which problem type should get the first session next week?",
+      "rationale": "Lets the attempt log choose the next focus."
+    },
+    {
+      "id": "P-READ-PLAN-1",
+      "phase": "plan",
+      "focus_area_id": "reading_notes",
+      "tags": ["generic"],
+      "text": "How many pages or sections can you read and summarise in one session?",
+      "rationale": "Turns reading into a measurable session size."
+    },
+    {
+      "id": "P-READ-CHECK-1",
+      "phase": "checkin",
+      "focus_area_id": "reading_notes",
+      "tags": ["focus"],
+      "text": "What did you write from memory before checking the text?",
+      "rationale": "Checks whether the notes came from processing or copying."
+    },
+    {
+      "id": "P-READ-REFLECT-1",
+      "phase": "reflect",
+      "focus_area_id": "reading_notes",
+      "tags": ["generic"],
+      "text": "Which notes are still unclear, and who or what could clarify them?",
+      "rationale": "Turns confusion into a specific next step."
+    },
+    {
+      "id": "P-WRITE-PLAN-1",
+      "phase": "plan",
+      "focus_area_id": "writing",
+      "tags": ["generic"],
+      "text": "Which section will you draft first, and which section can wait?",
+      "rationale": "Prevents a writing session from becoming an editing session."
+    },
+    {
+      "id": "P-WRITE-CHECK-1",
+      "phase": "checkin",
+      "focus_area_id": "writing",
+      "tags": ["low_confidence"],
+      "text": "What did you write that you can keep, even if it needs revision?",
+      "rationale": "Finds usable evidence without judging the whole draft."
+    },
+    {
+      "id": "P-WRITE-REFLECT-1",
+      "phase": "reflect",
+      "focus_area_id": "writing",
+      "tags": ["generic"],
+      "text": "Which sentence or paragraph needs the first revision next week?",
+      "rationale": "Chooses a specific revision target."
+    },
+    {
+      "id": "P-PROJ-PLAN-1",
+      "phase": "plan",
+      "focus_area_id": "project_build",
+      "tags": ["generic"],
+      "text": "What is the smallest visible step you could finish in one session?",
+      "rationale": "Keeps a project goal concrete and finishable."
+    },
+    {
+      "id": "P-PROJ-CHECK-1",
+      "phase": "checkin",
+      "focus_area_id": "project_build",
+      "tags": ["focus"],
+      "text": "Where did the session stop, and what is the next clean checkpoint?",
+      "rationale": "Makes restarting easier without judging progress speed."
+    },
+    {
+      "id": "P-PROJ-REFLECT-1",
+      "phase": "reflect",
+      "focus_area_id": "project_build",
+      "tags": ["generic"],
+      "text": "Which unfinished step deserves the first session next week?",
+      "rationale": "Lets the project state choose the next action."
+    },
+    {
+      "id": "P-EXAM-PLAN-1",
+      "phase": "plan",
+      "focus_area_id": "exam_review",
+      "tags": ["generic"],
+      "text": "Which two topics will you review first, and which ones can wait?",
+      "rationale": "Limits exam review to a manageable scope."
+    },
+    {
+      "id": "P-EXAM-CHECK-1",
+      "phase": "checkin",
+      "focus_area_id": "exam_review",
+      "tags": ["low_confidence"],
+      "text": "Which topic became clearer, and which still needs a different explanation?",
+      "rationale": "Separates a clearer topic from one that needs help."
+    },
+    {
+      "id": "P-EXAM-REFLECT-1",
+      "phase": "reflect",
+      "focus_area_id": "exam_review",
+      "tags": ["generic"],
+      "text": "What should the next practice set include, based on this week's attempts?",
+      "rationale": "Uses practice evidence to shape the next set."
+    }
+  ]
+}

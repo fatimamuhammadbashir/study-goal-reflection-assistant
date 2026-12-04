@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "samples": [
+    {
+      "id": "sample_biology",
+      "title": "Biology exam next week",
+      "text": "I have a biology exam next Friday and I keep rereading the same chapter without knowing whether anything is sticking. I have about three hours across the week, mostly in the evening, and I feel behind. I think I need to test myself instead of just highlighting notes, but I am not sure where to start.",
+      "available_minutes": 180,
+      "session_minutes": 25,
+      "confidence": 2,
+      "motivation": "I want to walk into the exam knowing which topics I can actually explain."
+    },
+    {
+      "id": "sample_essay",
+      "title": "Persuasive essay draft",
+      "text": "My English essay is due in nine days and I have only an outline. I keep waiting for the perfect opening sentence, then losing the whole evening. I can work in two longer blocks this week and maybe one short one. I need to draft a rough section and revise it separately instead of trying to finish everything at once.",
+      "available_minutes": 210,
+      "session_minutes": 30,
+      "confidence": 3,
+      "motivation": "I want a complete rough draft before the weekend so I can ask for feedback."
+    },
+    {
+      "id": "sample_project",
+      "title": "Finish the portfolio project",
+      "text": "I want to finish the main page of my coding project, but the task feels too big when I sit down. I have four hours this week, mostly after work, and I get distracted by small styling changes. I need one visible coding step per session and a clean note about where to restart.",
+      "available_minutes": 240,
+      "session_minutes": 45,
+      "confidence": 3,
+      "motivation": "I want something I can show at the end of the week."
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "version": "1.0",
+  "areas": [
+    {
+      "id": "retrieval_practice",
+      "name": "Retrieval practice",
+      "description": "Testing yourself from memory instead of only rereading notes.",
+      "default_action": "self-test on one small topic without notes",
+      "strategies": [
+        "Write five questions from memory, then check them against your notes.",
+        "Use flashcards for one short set and say the answer aloud.",
+        "Close the book and sketch the key idea before checking it."
+      ],
+      "phrases": [
+        "active recall",
+        "retrieval practice",
+        "test myself",
+        "quiz myself",
+        "self test",
+        "from memory",
+        "flashcards"
+      ],
+      "keywords": [
+        "recall",
+        "flashcard",
+        "flashcards",
+        "quiz",
+        "memory",
+        "memorise",
+        "memorize"
+      ]
+    },
+    {
+      "id": "problem_sets",
+      "name": "Problem sets",
+      "description": "Working through exercises, calculations or applied questions.",
+      "default_action": "work one problem set in a short timed block",
+      "strategies": [
+        "Start with two easier problems, then one harder problem.",
+        "Write the method before calculating so the reasoning is visible.",
+        "Mark each problem as independent, hint-assisted or stuck."
+      ],
+      "phrases": [
+        "practice problems",
+        "problem set",
+        "past paper",
+        "worked examples",
+        "practice questions",
+        "maths problems",
+        "math problems"
+      ],
+      "keywords": [
+        "problems",
+        "exercises",
+        "questions",
+        "calculations",
+        "equations",
+        "practice"
+      ]
+    },
+    {
+      "id": "reading_notes",
+      "name": "Reading and notes",
+      "description": "Reading course material and turning it into useful notes.",
+      "default_action": "read one short section and write a three-point summary",
+      "strategies": [
+        "Read one section, close it, then write three bullet points from memory.",
+        "Turn headings into questions before reading the section.",
+        "Keep notes to one page and mark anything still unclear."
+      ],
+      "phrases": [
+        "read the chapter",
+        "reading notes",
+        "take notes",
+        "make notes",
+        "summarise the reading",
+        "summarize the reading",
+        "course reading"
+      ],
+      "keywords": [
+        "reading",
+        "read",
+        "chapter",
+        "notes",
+        "textbook",
+        "article",
+        "summary"
+      ]
+    },
+    {
+      "id": "writing",
+      "name": "Writing",
+      "description": "Drafting, structuring or revising written work.",
+      "default_action": "draft one section and revise it once",
+      "strategies": [
+        "Write a rough paragraph without editing, then revise one sentence at a time.",
+        "Outline three points before drafting the introduction.",
+        "Read the draft aloud and mark one unclear sentence."
+      ],
+      "phrases": [
+        "essay draft",
+        "write an essay",
+        "writing practice",
+        "draft my essay",
+        "report writing",
+        "revise my draft"
+      ],
+      "keywords": [
+        "essay",
+        "writing",
+        "write",
+        "draft",
+        "paragraph",
+        "report",
+        "revision"
+      ]
+    },
+    {
+      "id": "project_build",
+      "name": "Project build",
+      "description": "Making progress on a longer project or practical build.",
+      "default_action": "finish one small, visible project step",
+      "strategies": [
+        "Choose one step that can be finished in a single session.",
+        "Write the next smallest change before opening any tools.",
+        "Stop at a clean checkpoint and note the next step."
+      ],
+      "phrases": [
+        "work on my project",
+        "project work",
+        "build the project",
+        "finish the prototype",
+        "coding project",
+        "portfolio project"
+      ],
+      "keywords": [
+        "project",
+        "prototype",
+        "build",
+        "code",
+        "coding",
+        "portfolio",
+        "implementation"
+      ]
+    },
+    {
+      "id": "exam_review",
+      "name": "Exam review",
+      "description": "Preparing for an upcoming test or exam across several topics.",
+      "default_action": "review one weak topic and one mixed question set",
+      "strategies": [
+        "List the topics you can name, then mark the two least clear.",
+        "Do a mixed five-question review instead of rereading everything.",
+        "Write what you would do differently on the next practice question."
+      ],
+      "phrases": [
+        "exam revision",
+        "revise for the exam",
+        "exam prep",
+        "test next week",
+        "final exam",
+        "midterm revision",
+        "mock exam"
+      ],
+      "keywords": [
+        "exam",
+        "revision",
+        "revise",
+        "test",
+        "midterm",
+        "final",
+        "mock"
+      ]
+    }
+  ],
+  "barriers": [
+    {
+      "id": "limited_time",
+      "name": "Limited time",
+      "phrases": [
+        "no time",
+        "short on time",
+        "busy week",
+        "very little time",
+        "limited time"
+      ],
+      "keywords": ["busy", "time", "deadline", "work", "commute"]
+    },
+    {
+      "id": "low_confidence",
+      "name": "Low confidence",
+      "phrases": [
+        "not confident",
+        "feel behind",
+        "struggling",
+        "overwhelmed",
+        "don't know where to start",
+        "do not know where to start"
+      ],
+      "keywords": ["confused", "stuck", "hard", "difficult", "anxious", "worried"]
+    },
+    {
+      "id": "focus",
+      "name": "Focus",
+      "phrases": [
+        "lose focus",
+        "get distracted",
+        "can't concentrate",
+        "cannot concentrate",
+        "short attention"
+      ],
+      "keywords": ["focus", "distracted", "distraction", "concentrate", "attention"]
+    },
+    {
+      "id": "materials",
+      "name": "Materials",
+      "phrases": [
+        "don't have the book",
+        "do not have the book",
+        "missing notes",
+        "no textbook",
+        "can't access"
+      ],
+      "keywords": ["book", "textbook", "materials", "access", "laptop"]
+    },
+    {
+      "id": "energy",
+      "name": "Energy",
+      "phrases": [
+        "too tired",
+        "low energy",
+        "late at night",
+        "exhausted",
+        "sleep"
+      ],
+      "keywords": ["tired", "energy", "sleep", "late", "exhausted"]
+    }
+  ]
+}

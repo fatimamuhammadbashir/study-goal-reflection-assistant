@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "input": {
+    "min_journal_characters": 40,
+    "max_journal_characters": 4000,
+    "max_title_characters": 120,
+    "max_outcome_characters": 400,
+    "max_note_characters": 500,
+    "max_checkins": 100
+  },
+  "planning": {
+    "min_available_minutes": 45,
+    "max_available_minutes": 1800,
+    "default_available_minutes": 180,
+    "min_session_minutes": 15,
+    "max_session_minutes": 60,
+    "session_minute_options": [15, 20, 25, 30, 45, 60],
+    "max_sessions": 6,
+    "buffer_ratio": 0.8,
+    "confidence_caps": {
+      "1": 2,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 4
+    },
+    "max_prompts": 5
+  },
+  "storage": {
+    "goals_dir": "var/goals"
+  }
+}
